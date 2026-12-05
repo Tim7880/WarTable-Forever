@@ -234,6 +234,7 @@ local PREFIX, CHUNK = "OFAProfile", 230
 local sendSerial, incoming, outgoing, allowed = 0, {}, {}, {}
 local function short(name) return (tostring(name or "?"):gsub("%-.*", "")) end
 local function addonSend(msg, target)
+  if FLT.PRIVATE then return end -- WarTable: nothing leaves your game
   if C_ChatInfo and C_ChatInfo.SendAddonMessage then pcall(C_ChatInfo.SendAddonMessage, PREFIX, msg, "WHISPER", target) end
 end
 function P.ReceiveEnabled() return type(WarTableForeverDB) == "table" and WarTableForeverDB.profileReceive == true end

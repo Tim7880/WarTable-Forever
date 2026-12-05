@@ -39,6 +39,7 @@ GM._openMap = openMapMembers -- tests
 local TOKEN = string.format("%06x", math.random(0, 0xffffff)) -- this session's messages
 local lmDirty = false -- somebody went into / came out of a dungeon: the entrances need a redraw
 local function send(msg)
+  if FLT.PRIVATE then return end -- WarTable: nothing leaves your game
   if C_ChatInfo and C_ChatInfo.SendAddonMessage then pcall(C_ChatInfo.SendAddonMessage, PREFIX, msg, "GUILD") end
 end
 

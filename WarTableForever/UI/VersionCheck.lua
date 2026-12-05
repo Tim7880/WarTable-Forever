@@ -77,6 +77,7 @@ local function onVersion(v, sender, trusted)
 end
 
 local function send(msg, dist, target)
+  if FLT.PRIVATE then return end -- WarTable: nothing leaves your game
   if not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
   pcall(C_ChatInfo.SendAddonMessage, PREFIX, msg, dist, target)
 end

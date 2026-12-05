@@ -8,6 +8,9 @@ _G[ADDON] = FLT
 -- legacy names so existing user progress survives that migration.
 FLT.INTERNAL_ADDON_NAME = ADDON
 FLT.DISPLAY_NAME = FLT.DISPLAY_NAME or "WarTable Forever"
+-- WarTable Forever: private build. While true, the addon sends nothing to other players' addons and joins no
+-- channels (guild map dots, version check, quest share, profile whispers, guild games, recipe sharing, attunement sync).
+FLT.PRIVATE = true
 FLT.ASSET_ROOT = FLT.ASSET_ROOT or ("Interface\\AddOns\\" .. ADDON .. "\\Assets\\")
 FLT.LEGACY_SAVED_VARIABLES = { "WarTableForeverDB", "ForeverLibraryTrackerDB" }
 

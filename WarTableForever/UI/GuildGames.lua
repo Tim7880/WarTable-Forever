@@ -72,6 +72,7 @@ end
 local bots      -- test bots (/ofa play bots): full name -> true, nil when off
 local botMsg     -- set below: a bot answers what the host whispers to it
 local function send(msg, channel, target)
+  if FLT.PRIVATE then return end -- WarTable: nothing leaves your game
   if channel == "WHISPER" and bots and bots[target] then botMsg(msg, target); return end
   if not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
   if channel == "WHISPER" and target == me() then GG.Receive(msg, me(), "WHISPER"); return end

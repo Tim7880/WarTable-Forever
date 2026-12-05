@@ -434,6 +434,7 @@ local onChannelReady -- forward (defined with the sending code)
 local joinTries, joinTimer = 0, false
 local function joinChannel()
   if not shareEnabled() then return end
+  if FLT.PRIVATE then return end -- WarTable: nothing leaves your game
   -- channels of older versions (6.0: full recipe lists; 6.1.2: OFAShare4-12 by mistake): leave them
   FLT.LeaveStaleChannels(true)
   if channelID() then hideChannelFromChat(); onChannelReady(); return end
@@ -499,7 +500,7 @@ local function pump(dist)
   local item = q[q.h]; q[q.h] = nil; q.h = q.h + 1
   item.queued = false
   local gap = GAP[dist]
-  local send = C_ChatInfo and C_ChatInfo.SendAddonMessage
+  local send = (not FLT.PRIVATE) and C_ChatInfo and C_ChatInfo.SendAddonMessage -- WarTable: nothing leaves your game
   if item.cancelled then
     gap = 0
   elseif send then

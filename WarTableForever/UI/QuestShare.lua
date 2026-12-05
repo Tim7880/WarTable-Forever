@@ -322,6 +322,7 @@ end
 local lastSent = 0
 local lastPayload
 local function sendCompleted(force)
+  if FLT.PRIVATE then return end -- WarTable: nothing leaves your game
   if not currentDungeon or not C_ChatInfo or not C_ChatInfo.SendAddonMessage then return end
   if #groupUnits() == 0 then return end
   local now = GetTime and GetTime() or 0
@@ -624,7 +625,7 @@ local function onEventSafe(_, event, ...)
     lastGroupSize = size
     if joined then
       autoShown = nil; dismissedSignature = nil
-      if currentDungeon and C_ChatInfo and C_ChatInfo.SendAddonMessage then
+      if not FLT.PRIVATE and currentDungeon and C_ChatInfo and C_ChatInfo.SendAddonMessage then -- WarTable: nothing leaves your game
         pcall(C_ChatInfo.SendAddonMessage, PREFIX, "QR", "PARTY")
       end
     end
