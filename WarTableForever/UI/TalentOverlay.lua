@@ -12,7 +12,14 @@ local overlay, hooked
 local badges, box = {}, nil
 
 local function talentsFrame() return PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame or nil end
-local function padUI() return GetCVarBool and GetCVarBool("GamePadEnable") or false end
+-- only while the game is actually in its gamepad interface (not merely with controller support switched on)
+local function padUI()
+  local get = C_InputInterfaceStyle and C_InputInterfaceStyle.GetCurrentStyle
+  local pad = Enum and Enum.InputDeviceInterfaceType and Enum.InputDeviceInterfaceType.Gamepad
+  if type(get) ~= "function" or pad == nil then return false end
+  local ok, style = pcall(get)
+  return (ok and style == pad) and true or false
+end
 local function classID() return UnitClass and select(3, UnitClass("player")) or nil end
 
 -- which preset this toon follows (1 or 2), saved per character
@@ -113,7 +120,10 @@ function FLT.RefreshTalentOverlay()
   local tfr = talentsFrame()
   if not tfr or not tfr:IsShown() or padUI() then return end
   if InCombatLockdown and InCombatLockdown() then return end
-  if not tfr.GetTalentButtonByNodeID then return end
+  if not tfr.GetTalentButtonByNodeID then
+    if not FLT._wtNoNodeLookup and FLT.Msg then FLT._wtNoNodeLookup = true; FLT.Msg("talent plan: this talent window has no talent lookup, so the plan can't be drawn on it. Please tell Claude.") end
+    return
+  end
   if not overlay then makeOverlay(tfr) end
   hideAll()
   local p = build()
@@ -160,7 +170,15 @@ function FLT.RefreshTalentOverlay()
   overlay.note:Show()
 end
 
+local outerHooked = false
 local function hook()
+  -- the outer window too: if its Talents page did not exist yet when we looked, try again each time it opens
+  if not outerHooked and PlayerSpellsFrame and PlayerSpellsFrame.HookScript then
+    outerHooked = true
+    PlayerSpellsFrame:HookScript("OnShow", function()
+      if C_Timer and C_Timer.After then C_Timer.After(0.1, function() hook(); FLT.RefreshTalentOverlay() end) end
+    end)
+  end
   local tfr = talentsFrame()
   if hooked or not tfr or padUI() then return end
   hooked = true
@@ -169,6 +187,7 @@ local function hook()
     else FLT.RefreshTalentOverlay() end
   end)
   tfr:HookScript("OnHide", hideAll)
+  if FLT.Msg then FLT.Msg("talent plan attached to the game's talent window.") end
   if tfr:IsShown() then FLT.RefreshTalentOverlay() end
 end
 
@@ -178,11 +197,16 @@ for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "TRAIT_NODE_CHANGED", "TRAI
   "TRAIT_TREE_CURRENCY_INFO_UPDATED", "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED" }) do pcall(ev.RegisterEvent, ev, e) end
 local queued = false
 ev:SetScript("OnEvent", function(_, event, arg1)
+  -- the talent window is made by one of Blizzard's own UI parts, loaded on demand and named differently between
+  -- clients: after any of them loads (and after login), look for it a moment later, when its frames exist
   if event == "ADDON_LOADED" then
-    if arg1 == "Blizzard_PlayerSpells" then hook() end
+    if type(arg1) == "string" and arg1:find("^Blizzard_") and C_Timer and C_Timer.After then C_Timer.After(0.6, hook) end
     return
   end
-  if event == "PLAYER_LOGIN" then hook(); return end
+  if event == "PLAYER_LOGIN" then
+    if C_Timer and C_Timer.After then C_Timer.After(1, hook); C_Timer.After(5, hook) else hook() end
+    return
+  end
   local tfr = talentsFrame()
   if not (tfr and tfr:IsShown()) or queued then return end
   queued = true
