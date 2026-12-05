@@ -81,7 +81,7 @@ local function makeOverlay(tfr)
   box:Hide()
   -- the line under the trees: which preset this toon follows; click to switch
   local note = CreateFrame("Button", nil, tfr)
-  note:SetSize(520, 18); note:SetPoint("BOTTOMLEFT", tfr, "BOTTOMLEFT", 30, 10)
+  note:SetSize(470, 18); note:SetPoint("BOTTOMLEFT", tfr, "BOTTOMLEFT", 30, 10)
   note:SetFrameLevel((tfr:GetFrameLevel() or 1) + 60)
   note.text = FLT.NewFS(note, nil, "OVERLAY", "GameFontNormalSmall"); note.text:SetAllPoints(); note.text:SetJustifyH("LEFT")
   note:SetScript("OnClick", function()
@@ -94,6 +94,7 @@ local function makeOverlay(tfr)
     GameTooltip:AddLine("WarTable talent plan", 1, 0.82, 0)
     GameTooltip:AddLine("Gold numbers: the points your build puts in each talent (green once you have them all).", 1, 1, 1, true)
     GameTooltip:AddLine("Gold box: your next point, in the build's point order.", 1, 1, 1, true)
+    GameTooltip:AddLine("No box? The build has no point order: click the talents in order in Talent Trees, or import it again.", 0.7, 0.7, 0.7, true)
     GameTooltip:AddLine("Click to switch this toon between Preset 1 and Preset 2. Edit the presets in WarTable > Talent Trees.", 0.7, 0.7, 0.7, true)
     GameTooltip:Show()
   end)
@@ -160,11 +161,11 @@ function FLT.RefreshTalentOverlay()
         box:Show()
       end
     end
-    if planned == 0 then label = label .. "  -  this preset is empty: build it in WarTable > Talent Trees"
-    elseif not p.order or #p.order == 0 then label = label .. string.format("  -  %d planned, %d to go. No point order saved, so no next-point box.", planned, left)
+    if planned == 0 then label = label .. "  -  empty: build it in Talent Trees"
+    elseif not p.order or #p.order == 0 then label = label .. string.format("  -  %d planned, %d to go, no point order", planned, left)
     else label = label .. string.format("  -  %d planned, %d to go", planned, left) end
   else
-    label = label .. "  -  no saved build for your class yet: save one in WarTable > Talent Trees"
+    label = label .. "  -  no build yet: make one in Talent Trees"
   end
   overlay.note.text:SetText(label)
   overlay.note:Show()

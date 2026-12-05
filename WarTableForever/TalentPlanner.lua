@@ -688,6 +688,27 @@ function FLT:CreateTalentPlannerPanel(parent)
         new.ranks[m.id]=r; new.entries[m.id]=m.entryID
       end
       if not stateIsValid(new) then return L["The build skips required points or talents (made for another game version?)."] end
+      -- WarTable: links rarely carry a point order (and this import never read one), so give the build a starting order:
+      -- the tree with the most points first, then the others; in each tree top row to bottom, left to right, each talent
+      -- filled before the next. Row by row always meets the game's points-per-row rule. Click the talents to change it.
+      do
+        local treePts={}
+        for id,rk in pairs(new.ranks) do local m=currentMeta[id]; if m then treePts[m.tree]=(treePts[m.tree] or 0)+rk end end
+        local ids={}
+        for id,rk in pairs(new.ranks) do if rk>0 and currentMeta[id] then ids[#ids+1]=id end end
+        table.sort(ids,function(a,b)
+          local ma,mb=currentMeta[a],currentMeta[b]
+          if ma.tree~=mb.tree then
+            local pa,pb=treePts[ma.tree] or 0,treePts[mb.tree] or 0
+            if pa~=pb then return pa>pb end
+            return ma.tree<mb.tree
+          end
+          if ma.row~=mb.row then return ma.row<mb.row end
+          return ma.col<mb.col
+        end)
+        new.order={}
+        for _,id in ipairs(ids) do for _=1,new.ranks[id] do new.order[#new.order+1]=id end end
+      end
       copyInto(st,new)
       panel:RefreshTalentPlanner()
       local class=classByID(classID)
