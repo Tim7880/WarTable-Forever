@@ -186,5 +186,6 @@ UI\InfoBar.lua
 UI\GuildGames.lua
 PlanData.lua
 UI\ThisToon.lua
+UI\Roster.lua
 UI\TalentOverlay.lua
 WarTableDefaults.lua
