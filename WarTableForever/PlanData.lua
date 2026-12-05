@@ -17,6 +17,7 @@ local _, FLT = ...
 --           { "skill", "Skinning", 150 }     current skill 150 or more
 --           { "cap",   "Skinning", 225 }     skill cap 225 or more (the rank is trained)
 --           { "known", "Mining" }            the profession is learned
+--         done = { any = true, ... } is done when any one condition is true (a "stop at X, Y or Z" step).
 --         Without done, the step is ticked by hand (click it in the This Toon tab).
 
 FLT.WT_PLAN = {
@@ -30,7 +31,7 @@ FLT.WT_PLAN = {
           done = { { "cap", "Skinning", 225 } } },
         { id = "s2", stage = 1, tag = "Gold + Level + Profession",
           text = "Skin Ornery Plainstriders in the southern Barrens. Stop at Skinning 150, a full bag, or level 18.",
-          done = { { "skill", "Skinning", 150 } } },
+          done = { any = true, { "skill", "Skinning", 150 }, { "level", 18 } } },
         { id = "s3", stage = 2, tag = "Profession",
           text = "Leatherworking from 104 to 150 with your own leather. Then it sits at the cap until level 20.",
           done = { { "skill", "Leatherworking", 150 } } },

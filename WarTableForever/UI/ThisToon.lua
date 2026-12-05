@@ -45,7 +45,7 @@ local function profStatus(p, level)
   if not nxt then return "", GREY end
   local capped = p.rank >= p.max
   if SECONDARY[key] then
-    if p.rank >= nxt.skill then return "Can learn " .. nxt.name .. " (check the trainer)", capped and ORANGE or GREEN end
+    if p.rank >= nxt.skill then return "Ready for " .. nxt.name .. " (trainer or book, depending on the profession)", capped and ORANGE or GREEN end
     return nxt.name .. " at skill " .. nxt.skill, GREY
   end
   local needLv = GATHERING[key] and nxt.gatherer or nxt.crafter
@@ -63,21 +63,25 @@ local function manualDone()
   WarTableForeverCharDB.wtDone = WarTableForeverCharDB.wtDone or {}
   return WarTableForeverCharDB.wtDone
 end
+local function condMet(c, level, profs)
+  local kind = c[1]
+  if kind == "level" then return level >= c[2] end
+  local p = profs[tostring(c[2]):lower()]
+  if kind == "known" then return p ~= nil end
+  if kind == "skill" then return p ~= nil and p.rank >= c[3] end
+  if kind == "cap" then return p ~= nil and p.max >= c[3] end
+  return false
+end
+-- done = { ... } needs all conditions; done = { any = true, ... } needs one of them (a "stop at X, Y or Z" step)
 local function stepDone(step, level, profs)
   if not step.done then return manualDone()[step.id] and true or false end
+  local any = step.done.any
   for _, c in ipairs(step.done) do
-    local kind = c[1]
-    if kind == "level" then
-      if level < c[2] then return false end
-    else
-      local p = profs[tostring(c[2]):lower()]
-      if kind == "known" then if not p then return false end
-      elseif kind == "skill" then if not p or p.rank < c[3] then return false end
-      elseif kind == "cap" then if not p or p.max < c[3] then return false end
-      else return false end
-    end
+    local met = condMet(c, level, profs)
+    if any and met then return true end
+    if not any and not met then return false end
   end
-  return true
+  return not any
 end
 
 local function factionGold()
