@@ -63,17 +63,33 @@ end
 -- the spell's first rank - Fireball rank 6 counted as rank 1, Ice Armor as Frost Armor rank 1). The slot's tooltip data names
 -- the rank the button casts (what its tooltip shows); without it the game's override of that spell. Old clients: unchanged.
 local SPELL_TIP = Enum and Enum.TooltipDataType and Enum.TooltipDataType.Spell
+-- WarTable (user 06.12.2026: the popup came back after every game restart with the right ranks on the bars): the rank the
+-- slot's tooltip shows ("Rank 6"), read from its lines; nil when the tooltip data names none
+local function tipRank(d)
+  for _, line in ipairs(type(d.lines) == "table" and d.lines or {}) do
+    for _, t in ipairs({ line.rightText, line.leftText }) do
+      if type(t) == "string" and not FLT.IsSecret(t) then
+        local r = t:match("^%s*[Rr]ank%s+(%d+)%s*$")
+        if r then return tonumber(r) end
+      end
+    end
+  end
+end
+-- returns: spell ID, the rank the tooltip shows (or nil), and whether the tooltip data answered at all
 local function slotSpell(slot, id)
   if C_TooltipInfo and C_TooltipInfo.GetAction then
     local ok, d = pcall(C_TooltipInfo.GetAction, slot)
     local tid = ok and type(d) == "table" and d.id
-    if tid and not FLT.IsSecret(tid) and (SPELL_TIP == nil or d.type == SPELL_TIP) and tonumber(tid) then return tonumber(tid) end
+    if tid and not FLT.IsSecret(tid) and (SPELL_TIP == nil or d.type == SPELL_TIP) and tonumber(tid) then
+      local okR, r = pcall(tipRank, d)
+      return tonumber(tid), okR and r or nil, true
+    end
   end
   local o
   if C_Spell and C_Spell.GetOverrideSpell then local ok, v = pcall(C_Spell.GetOverrideSpell, id); if ok then o = v end end
   if not o and FindSpellOverrideByID then local ok, v = pcall(FindSpellOverrideByID, id); if ok then o = v end end
-  if tonumber(o) and o ~= 0 and not FLT.IsSecret(o) then return o end
-  return id
+  if tonumber(o) and o ~= 0 and not FLT.IsSecret(o) then return o, nil, false end
+  return id, nil, false
 end
 LR._slotSpell = slotSpell -- tests
 
@@ -127,12 +143,14 @@ function LR.Scan()
   local out, byID = {}, {}
   if not GetActionInfo then return out end
   local best, keep = bestRanks(), keepList()
-  local function low(id)
+  local function low(id, shownRank)
     if not id or FLT.IsSecret(id) or keep[id] then return nil end
     local e = byID[id]
     if e then return e end
     local name, r = spellNameRank(id)
     local b = name and best[name]
+    -- WarTable: the tooltip's own "Rank N" wins: the button already casts the best rank
+    if b and shownRank and shownRank >= b.rank then return nil end
     if r and b and b.rank > r and b.id ~= id then
       e = { id = id, name = name, rank = r, newID = b.id, newRank = b.rank, slots = {}, clicks = 0 }
       byID[id] = e; out[#out + 1] = e
@@ -143,7 +161,14 @@ function LR.Scan()
   for r = 1, #rg, 2 do for slot = rg[r], rg[r + 1] do
     local kind, id
     if slot <= 180 then kind, id = GetActionInfo(slot) else local ok, k, i = pcall(GetActionInfo, slot); if ok then kind, id = k, i end end
-    local e = kind == "spell" and not FLT.IsSecret(kind, id) and low(slotSpell(slot, id))
+    local e
+    if kind == "spell" and not FLT.IsSecret(kind, id) then
+      local sid, shown, sure = slotSpell(slot, id)
+      -- WarTable: on clients with slot tooltip data, a slot whose data is not ready yet is skipped, not guessed: the
+      -- fallback (the slot's own spell ID) names rank 1 on current Forever clients. A later check catches a real low rank.
+      local hasTipAPI = C_TooltipInfo and C_TooltipInfo.GetAction
+      if sure or not hasTipAPI then e = low(sid, shown) end
+    end
     if e then e.slots[#e.slots + 1] = slot end
   end end
   local binds, SPELL = clickBindings()
