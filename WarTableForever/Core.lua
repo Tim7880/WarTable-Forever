@@ -497,7 +497,7 @@ SlashCmdList.WARTABLEFOREVER = function(cmd)
     end
   elseif cmd == "dpos" then -- position on the dungeon map (6.4.0-beta7, test): what the locator sees
     local DL = FLT.DungeonLocator
-    if DL and DL.Status then for _, line in ipairs(DL.Status()) do print("|cff33ccffOneForAll|r " .. line) end end
+    if DL and DL.Status then for _, line in ipairs(DL.Status()) do print("|cff33ccffWarTable|r " .. line) end end
   elseif cmd == "dmap" then -- the dungeon map as on M (outside a dungeon: the first one with a map), for testing
     if FLT.ToggleDungeonMap then FLT.ToggleDungeonMap(true) end
   elseif cmd == "profscan" then

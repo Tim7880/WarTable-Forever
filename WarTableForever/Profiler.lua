@@ -65,9 +65,9 @@ function FLT.Profiler.Report()
   table.sort(files, function(a, b) return a.ms > b.ms end)
   table.sort(list, function(a, b) return a.ms > b.ms end)
   local total = GetAddOnCPUUsage and GetAddOnCPUUsage("WarTableForever")
-  print(string.format("|cffffd100OneForAll CPU|r %s ms (%d functions noted)", total and string.format("%.0f", total) or "?", n))
+  print(string.format("|cffffd100WarTable CPU|r %s ms (%d functions noted)", total and string.format("%.0f", total) or "?", n))
   for i = 1, math.min(12, #files) do print(string.format("  %6.0f ms  %s", files[i].ms, files[i].f)) end
   print("|cffffd100Functions|r")
   for i = 1, math.min(10, #list) do print(string.format("  %6.0f ms  %5d x  %s", list[i].ms, list[i].calls, list[i].w)) end
 end
-function FLT.Profiler.Reset() if ResetCPUUsage then ResetCPUUsage() end print("|cffffd100OneForAll CPU|r reset") end
+function FLT.Profiler.Reset() if ResetCPUUsage then ResetCPUUsage() end print("|cffffd100WarTable CPU|r reset") end

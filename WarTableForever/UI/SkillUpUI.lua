@@ -537,7 +537,7 @@ local function createGuide()
     local list = {}
     for _, sh in ipairs(gplan and gplan.ah or {}) do list[#list + 1] = sh end
     for _, sh in ipairs(gplan and gplan.other or {}) do local h = haveBuy(sh.id); if h < sh.n then list[#list + 1] = { id = sh.id, n = sh.n - h } end end
-    SU.SendShopping({ ah = list }, "OneForAll Skill-Up", function(ok, missing, kind)
+    SU.SendShopping({ ah = list }, "WarTable Skill-Up", function(ok, missing, kind)
       if not FLT.Msg then return end
       if kind == "tsm" then if not ok then FLT.Msg(L["The TSM search could not be made yet (item data still loading) - try again."]) end
       else FLT.Msg(ok and L["Shopping list \"OneForAll Skill-Up\" is in Auctionator (Shopping tab)."] or L["Auctionator did not take the list (open the auction house once, then try again)."]) end

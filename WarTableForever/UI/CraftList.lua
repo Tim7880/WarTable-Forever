@@ -636,7 +636,7 @@ local function sendToAuctionator()
     else FLT.Msg(ok and L["Shopping list \"OneForAll Crafting List\" is in Auctionator (Shopping tab)."] or L["Auctionator did not take the list (open the auction house once, then try again)."]) end
     if ok and missing > 0 then FLT.Msg(string.format(L["%d materials could not be added yet (item data still loading) - send the list again."], missing)) end
   end
-  if #items > 0 then SU.SendShopping({ ah = items }, "OneForAll Crafting List", msg) else msg(false, 0) end
+  if #items > 0 then SU.SendShopping({ ah = items }, "WarTable Crafting List", msg) else msg(false, 0) end
 end
 
 local function create()

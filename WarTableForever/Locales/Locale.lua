@@ -16,6 +16,8 @@ FLT.DOT = DOT_FIX and "∙" or "·"
 FLT.L = setmetatable({}, { __index = function(_, k)
   local v = (active and active[k]) or k
   if DOT_FIX and type(v) == "string" and v:find("·", 1, true) then v = v:gsub("·", "∙") end
+  -- WarTable Forever: every text on screen says WarTable where OneForAll wrote its own name
+  if type(v) == "string" and v:find("OneForAll", 1, true) then v = v:gsub("OneForAll", "WarTable") end
   return v
 end })
 FLT.LOCALES = FLT.LOCALES or {} -- [code] = function returning the table, put there by the language files

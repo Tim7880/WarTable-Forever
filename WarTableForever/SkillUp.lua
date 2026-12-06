@@ -943,7 +943,7 @@ function SU.SendToAuctionator(plan, listName, done, tries)
       if s then terms[#terms + 1] = s end
     end
   end
-  local ok = #terms > 0 and pcall(a.CreateShoppingList, CALLER, listName or "OneForAll Skill-Up", terms) or false
+  local ok = #terms > 0 and pcall(a.CreateShoppingList, CALLER, listName or "WarTable Skill-Up", terms) or false
   if done then done(ok, missing) end
   return ok
 end

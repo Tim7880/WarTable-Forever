@@ -184,5 +184,5 @@ function FC.ToShopping(plan, done)
   local list = {}
   for id, b in pairs(plan.buy or {}) do list[#list + 1] = { id = id, n = b.n } end
   table.sort(list, function(a, b) return a.id < b.id end)
-  return SU.SendShopping({ ah = list }, "OneForAll Favor", done)
+  return SU.SendShopping({ ah = list }, "WarTable Favor", done)
 end
