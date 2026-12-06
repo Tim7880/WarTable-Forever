@@ -116,17 +116,44 @@ local function createPanel(frame)
   goldLine:SetPoint("TOPLEFT", info, "BOTTOMLEFT", 0, -6); goldLine:SetJustifyH("LEFT"); goldLine:SetWidth(W - 32)
 
   local profHead = FLT.NewFS(panel, nil, "OVERLAY", "GameFontNormal")
-  profHead:SetPoint("TOPLEFT", 16, -118); profHead:SetText("Professions"); col(profHead, GOLD)
+  profHead:SetPoint("TOPLEFT", 16, -118); profHead:SetText("Professions  |cff9a9080(click one for its skill-up route)|r"); col(profHead, GOLD)
   local stepHead = FLT.NewFS(panel, nil, "OVERLAY", "GameFontNormal")
   stepHead:SetPoint("TOPLEFT", RIGHT_X, -118); col(stepHead, GOLD)
 
   local profRows, stepRows = {}, {}
+  -- a click on a profession opens its Skill-Up Helper (Professions tab), aimed at the current cap
+  local function openSkillUp(p)
+    if not p then return end
+    if type(WarTableForeverDB) == "table" and p.rank < p.max then
+      WarTableForeverDB.skillUp = WarTableForeverDB.skillUp or {}
+      WarTableForeverDB.skillUp.target = WarTableForeverDB.skillUp.target or {}
+      WarTableForeverDB.skillUp.target[p.name] = p.max
+    end
+    FLT:OpenPanel("professions")
+    local go = function() if FLT._wtProfPanel and FLT._wtProfPanel.WT_Show then FLT._wtProfPanel:WT_Show(p.name, "skillup") end end
+    if C_Timer and C_Timer.After then C_Timer.After(0.1, go) else go() end
+  end
   local function profRow(i)
     local r = profRows[i]
     if r then return r end
     r = {}
-    r.name = FLT.NewFS(panel, nil, "OVERLAY", "GameFontHighlight"); r.name:SetJustifyH("LEFT")
-    r.status = FLT.NewFS(panel, nil, "OVERLAY", "GameFontHighlightSmall"); r.status:SetJustifyH("LEFT"); r.status:SetWidth(LEFT_W - 8)
+    r.btn = CreateFrame("Button", nil, panel); r.btn:SetSize(LEFT_W, 34)
+    r.btn:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    r.btn:SetScript("OnClick", function(self) openSkillUp(self.prof) end)
+    r.btn:SetScript("OnEnter", function(self)
+      if not self.prof then return end
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(self.prof.name, 1, 0.82, 0)
+      if self.prof.rank < self.prof.max then
+        GameTooltip:AddLine("Click: the cheapest way to " .. self.prof.max .. " in the Skill-Up Helper. Materials your toons already hold count as free; the rest is priced from Auctionator.", 1, 1, 1, true)
+      else
+        GameTooltip:AddLine("At its cap. Click to see the Skill-Up Helper for this profession.", 1, 1, 1, true)
+      end
+      GameTooltip:Show()
+    end)
+    r.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    r.name = FLT.NewFS(r.btn, nil, "OVERLAY", "GameFontHighlight"); r.name:SetJustifyH("LEFT")
+    r.status = FLT.NewFS(r.btn, nil, "OVERLAY", "GameFontHighlightSmall"); r.status:SetJustifyH("LEFT"); r.status:SetWidth(LEFT_W - 8)
     profRows[i] = r
     return r
   end
@@ -203,7 +230,8 @@ local function createPanel(frame)
     local y = -140
     for i, k in ipairs(order) do
       local p, r = profs[k], profRow(i)
-      r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", 16, y)
+      r.btn.prof = p; r.btn:ClearAllPoints(); r.btn:SetPoint("TOPLEFT", 12, y + 2); r.btn:Show()
+      r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", r.btn, "TOPLEFT", 4, -2)
       r.name:SetText(string.format("%s  |cffffffff%d / %d|r", p.name, p.rank, p.max))
       col(r.name, p.rank >= p.max and p.max < 300 and ORANGE or WHITE)
       local text, c = profStatus(p, level)
@@ -212,10 +240,11 @@ local function createPanel(frame)
       r.name:Show(); r.status:Show()
       y = y - 38
     end
-    for i = #order + 1, #profRows do profRows[i].name:Hide(); profRows[i].status:Hide() end
+    for i = #order + 1, #profRows do profRows[i].btn:Hide(); profRows[i].btn.prof = nil end
     if #order == 0 then
-      local r = profRow(1); r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", 16, -140)
-      r.name:SetText("No professions learned yet."); col(r.name, GREY); r.name:Show(); r.status:Hide()
+      local r = profRow(1); r.btn.prof = nil; r.btn:ClearAllPoints(); r.btn:SetPoint("TOPLEFT", 12, -138); r.btn:Show()
+      r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", r.btn, "TOPLEFT", 4, -2)
+      r.name:SetText("No professions learned yet."); col(r.name, GREY); r.name:Show(); r.status:SetText("")
     end
 
     -- next steps: open ones in plan order, then a count of the done ones

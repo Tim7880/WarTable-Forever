@@ -1184,6 +1184,9 @@ local function createProfessionPanel(parent)
 
   updateFavor()
   showHome()
+  -- WarTable: other tabs (This Toon) open a profession's page here: panel:WT_Show("Leatherworking", "skillup")
+  function panel:WT_Show(p, sub) if showProfession then showProfession(p, sub) end end
+  FLT._wtProfPanel = panel
   panel:Hide(); return panel
 end
 
